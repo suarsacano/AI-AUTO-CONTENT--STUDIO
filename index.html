@@ -376,5 +376,115 @@ updateVideoList();
 // ===== AKHIR FITUR VIDEO =====
 
 </script>
+  
+// ===== PENGATURAN NARATOR AI =====
+const voiceCard = document.createElement("div");
+voiceCard.className = "card";
+voiceCard.innerHTML = `
+<h2>🎙️ PENGATURAN NARATOR</h2>
+
+<label>Karakter suara</label>
+<select id="voiceStyle">
+<option value="berat">Laki-laki berat</option>
+<option value="natural">Laki-laki natural</option>
+<option value="energik">Laki-laki energik</option>
+<option value="presenter">Presenter profesional</option>
+</select>
+
+<label>Kecepatan suara</label>
+<select id="voiceSpeed">
+<option value="1">Normal</option>
+<option value="0.85">Lambat</option>
+<option value="1.15">Cepat</option>
+</select>
+
+<label>Suara perangkat</label>
+<select id="systemVoice">
+<option value="">Suara bahasa Indonesia otomatis</option>
+</select>
+
+<button id="previewVoice">🔊 DENGARKAN CONTOH SUARA</button>
+<button id="stopVoice" class="secondary">HENTIKAN SUARA</button>
+<p id="voiceStatus" class="small">
+Narator laki-laki berat, kecepatan normal.
+</p>
+`;
+
+document.querySelector("main").append(voiceCard);
+
+function loadSystemVoices() {
+  const select = document.getElementById("systemVoice");
+  const voices = speechSynthesis.getVoices();
+  select.innerHTML = "";
+
+  const idVoices = voices.filter(v =>
+    v.lang.toLowerCase().startsWith("id")
+  );
+
+  const available = idVoices.length ? idVoices : voices;
+
+  available.forEach(v => {
+    const option = document.createElement("option");
+    option.value = v.name;
+    option.textContent = v.name + " (" + v.lang + ")";
+    select.append(option);
+  });
+}
+
+if ("speechSynthesis" in window) {
+  loadSystemVoices();
+  speechSynthesis.onvoiceschanged = loadSystemVoices;
+}
+
+document.getElementById("previewVoice").onclick = function() {
+  if (!("speechSynthesis" in window)) {
+    alert("Fitur suara tidak didukung browser ini.");
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const style = document.getElementById("voiceStyle").value;
+  const speed = Number(document.getElementById("voiceSpeed").value);
+  const voiceName = document.getElementById("systemVoice").value;
+
+  const samples = {
+    berat: "Halo semuanya. Simak informasi menarik ini sampai selesai. Banyak fakta unik yang belum kalian ketahui.",
+    natural: "Halo teman-teman! Yuk, kita bahas informasi menarik hari ini.",
+    energik: "Hai semuanya! Siap mengetahui fakta menarik yang luar biasa?",
+    presenter: "Selamat datang. Berikut informasi menarik yang telah kami siapkan untuk Anda."
+  };
+
+  const utterance = new SpeechSynthesisUtterance(samples[style]);
+  const voices = speechSynthesis.getVoices();
+
+  utterance.lang = "id-ID";
+  utterance.rate = speed;
+  utterance.pitch = style === "berat" ? 0.72 :
+                    style === "energik" ? 1.05 : 0.9;
+
+  const selected = voices.find(v => v.name === voiceName);
+  if (selected) utterance.voice = selected;
+
+  utterance.onstart = () => {
+    document.getElementById("voiceStatus").textContent =
+      "Sedang memutar contoh suara narator...";
+  };
+
+  utterance.onend = () => {
+    document.getElementById("voiceStatus").textContent =
+      "Contoh suara selesai.";
+  };
+
+  speechSynthesis.speak(utterance);
+};
+
+document.getElementById("stopVoice").onclick = function() {
+  speechSynthesis.cancel();
+  document.getElementById("voiceStatus").textContent =
+    "Suara dihentikan.";
+};
+// ===== AKHIR PENGATURAN NARATOR =====
+
 </body>
 </html>
