@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI AUTO CONTENT STUDIO</title>
+<style>
+body{margin:0;background:#0b1120;color:white;font-family:Arial}
+header{padding:25px;background:#312e81}
+main{padding:18px;max-width:600px;margin:auto}
+.card{background:#172033;padding:18px;border-radius:14px;margin-bottom:16px}
+h2{font-size:18px}
+label{display:block;margin:14px 0 7px}
+input,select{width:100%;padding:13px;box-sizing:border-box;background:#0f172a;color:white;border:1px solid #475569;border-radius:8px}
+button{width:100%;padding:14px;margin-top:15px;background:#16a34a;color:white;border:0;border-radius:9px;font-weight:bold}
+.secondary{background:#334155}
+#result{white-space:pre-wrap;line-height:1.7;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<h1>🎬 AI AUTO CONTENT STUDIO</h1>
+<p>Studio konten TikTok dan Facebook</p>
+</header>
+<main>
+<div class="card">
+<h2>⚙️ PENGATURAN KONTEN</h2>
+
+<label>Platform</label>
+<select id="platform">
+<option>TikTok</option>
+<option>Facebook Reels</option>
+<option>Keduanya</option>
+</select>
+
+<label>Kategori</label>
+<select id="category">
+<option>Hiburan</option>
+<option>Fakta Unik</option>
+<option>Otomotif</option>
+<option>Edukasi</option>
+<option>Promosi Produk</option>
+</select>
+
+<label>Topik Video</label>
+<input id="topic" placeholder="Contoh: Fakta unik Bali">
+
+<label>Durasi</label>
+<select id="duration">
+<option>30 detik</option>
+<option>45 detik</option>
+<option>60 detik</option>
+</select>
+
+<button onclick="generate()">✨ BUAT KONTEN</button>
+</div>
+
+<div class="card">
+<h2>📝 HASIL NASKAH</h2>
+<div id="result">Hasil konten akan muncul di sini.</div>
+<button class="secondary" onclick="copyText()">📋 SALIN NASKAH</button>
+</div>
+
+<div class="card">
+<h2>🎥 PRODUKSI VIDEO</h2>
+<p>Target: 10 video per hari</p>
+<p>Format: Vertikal 9:16</p>
+<p>Status: Menunggu produksi</p>
+<button class="secondary" onclick="alert('Fitur produksi video akan dikembangkan selanjutnya.')">PRODUKSI VIDEO</button>
+</div>
+
+<div class="card">
+<h2>📤 PERSETUJUAN UPLOAD</h2>
+<p>Video harus disetujui sebelum diunggah.</p>
+<button class="secondary" onclick="alert('Fitur persetujuan upload akan dikembangkan selanjutnya.')">PERIKSA VIDEO</button>
+</div>
+</main>
+
+<script>
+function generate(){
+let topic=document.getElementById('topic').value;
+let category=document.getElementById('category').value;
+let platform=document.getElementById('platform').value;
+let duration=document.getElementById('duration').value;
+
+if(!topic){
+alert('Masukkan topik video!');
+return;
+}
+
+let text=
+'🎬 IDE KONTEN\\n'+
+'Topik: '+topic+'\\n'+
+'Kategori: '+category+'\\n'+
+'Platform: '+platform+'\\n'+
+'Durasi: '+duration+'\\n\\n'+
+'🔥 PEMBUKA\\n'+
+'Banyak yang belum tahu tentang '+topic+'!\\n\\n'+
+'🎙️ NASKAH VIDEO\\n'+
+'Halo semuanya! Kali ini kita akan membahas '+topic+'. Ada beberapa hal menarik yang wajib kalian ketahui. Simak sampai selesai agar tidak ketinggalan informasi!\\n\\n'+
+'🎬 PENUTUP\\n'+
+'Bagaimana menurut kalian? Tulis komentar di bawah dan jangan lupa follow untuk konten menarik lainnya!\\n\\n'+
+'📢 CAPTION\\n'+
+topic+'! Bagikan video ini kepada teman kalian!\\n\\n'+
+'#FYP #Indonesia #'+category.replaceAll(' ','')+' #Viral';
+
+document.getElementById('result').textContent=text;
+}
+
+function copyText(){
+let text=document.getElementById('result').innerText;
+if(navigator.clipboard){
+navigator.clipboard.writeText(text).then(()=>alert('Naskah berhasil disalin!'));
+}else{
+alert('Silakan salin naskah secara manual.');
+}
+}
+</script>
+</body>
+</html>
