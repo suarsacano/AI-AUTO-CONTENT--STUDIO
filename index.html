@@ -4,18 +4,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10172a">
 <title>AI AUTO CONTENT STUDIO</title>
 <style>
+*{box-sizing:border-box}
 body{margin:0;background:#0b1120;color:white;font-family:Arial}
-header{padding:25px;background:#312e81}
-main{padding:18px;max-width:600px;margin:auto}
-.card{background:#172033;padding:18px;border-radius:14px;margin-bottom:16px}
+header{padding:24px;background:linear-gradient(135deg,#312e81,#0f766e)}
+main{padding:16px;max-width:700px;margin:auto}
+.card{background:#172033;padding:17px;border-radius:14px;margin-bottom:15px}
 h2{font-size:18px}
-label{display:block;margin:14px 0 7px}
-input,select{width:100%;padding:13px;box-sizing:border-box;background:#0f172a;color:white;border:1px solid #475569;border-radius:8px}
-button{width:100%;padding:14px;margin-top:15px;background:#16a34a;color:white;border:0;border-radius:9px;font-weight:bold}
+label{display:block;margin:13px 0 7px}
+input,select,textarea{width:100%;padding:13px;background:#0f172a;color:white;border:1px solid #475569;border-radius:8px;font-size:15px}
+textarea{min-height:190px;line-height:1.6}
+button{width:100%;padding:14px;margin-top:12px;background:#16a34a;color:white;border:0;border-radius:9px;font-weight:bold}
 .secondary{background:#334155}
-#result{white-space:pre-wrap;line-height:1.7;font-size:14px}
+.danger{background:#991b1b}
+.row{display:flex;gap:8px}
+.row button{flex:1}
+.small{font-size:13px;color:#94a3b8;line-height:1.5}
+.item{border-top:1px solid #475569;padding:12px 0}
+.item p{white-space:pre-wrap;font-size:13px;line-height:1.5}
+.status{color:#86efac;font-size:12px}
 </style>
 </head>
 <body>
@@ -24,6 +33,7 @@ button{width:100%;padding:14px;margin-top:15px;background:#16a34a;color:white;bo
 <p>Studio konten TikTok dan Facebook</p>
 </header>
 <main>
+
 <div class="card">
 <h2>⚙️ PENGATURAN KONTEN</h2>
 
@@ -46,76 +56,197 @@ button{width:100%;padding:14px;margin-top:15px;background:#16a34a;color:white;bo
 <label>Topik Video</label>
 <input id="topic" placeholder="Contoh: Fakta unik Bali">
 
-<label>Durasi</label>
+<label>Durasi Video</label>
 <select id="duration">
 <option>30 detik</option>
 <option>45 detik</option>
 <option>60 detik</option>
 </select>
 
-<button onclick="generate()">✨ BUAT KONTEN</button>
+<div class="row">
+<button onclick="generate()">✨ BUAT NASKAH</button>
+<button class="secondary" onclick="generateTen()">BUAT 10 IDE</button>
+</div>
 </div>
 
 <div class="card">
 <h2>📝 HASIL NASKAH</h2>
-<div id="result">Hasil konten akan muncul di sini.</div>
+<textarea id="result" placeholder="Naskah akan muncul di sini..."></textarea>
+<button onclick="saveDraft()">💾 SIMPAN NASKAH</button>
 <button class="secondary" onclick="copyText()">📋 SALIN NASKAH</button>
 </div>
 
 <div class="card">
-<h2>🎥 PRODUKSI VIDEO</h2>
+<h2>📊 TARGET PRODUKSI</h2>
 <p>Target: 10 video per hari</p>
 <p>Format: Vertikal 9:16</p>
-<p>Status: Menunggu produksi</p>
-<button class="secondary" onclick="alert('Fitur produksi video akan dikembangkan selanjutnya.')">PRODUKSI VIDEO</button>
+<p id="stats">Naskah tersimpan: 0</p>
 </div>
 
 <div class="card">
 <h2>📤 PERSETUJUAN UPLOAD</h2>
-<p>Video harus disetujui sebelum diunggah.</p>
-<button class="secondary" onclick="alert('Fitur persetujuan upload akan dikembangkan selanjutnya.')">PERIKSA VIDEO</button>
+<p class="small">Periksa dan setujui naskah sebelum digunakan untuk upload.</p>
+<div id="queue">Belum ada naskah.</div>
 </div>
+
+<p class="small">Versi ini menyimpan draf di perangkat. Produksi video otomatis dan koneksi AI/API akan ditambahkan pada tahap berikutnya.</p>
 </main>
 
 <script>
-function generate(){
-let topic=document.getElementById('topic').value;
-let category=document.getElementById('category').value;
-let platform=document.getElementById('platform').value;
-let duration=document.getElementById('duration').value;
+const KEY="aacs_drafts_v2";
 
-if(!topic){
-alert('Masukkan topik video!');
-return;
+function drafts(){
+try{return JSON.parse(localStorage.getItem(KEY)||"[]")}
+catch(e){return []}
 }
 
-let text=
-'🎬 IDE KONTEN\n'+
-'Topik: '+topic+'\n'+
-'Kategori: '+category+'\n'+
-'Platform: '+platform+'\n'+
-'Durasi: '+duration+'\n\n'+
-'🔥 PEMBUKA\n'+
-'Banyak yang belum tahu tentang '+topic+'!\n\n'+
-'🎙️ NASKAH VIDEO\n'+
-'Halo semuanya! Kali ini kita akan membahas '+topic+'. Ada beberapa hal menarik yang wajib kalian ketahui. Simak sampai selesai agar tidak ketinggalan informasi!\n\n'+
-'🎬 PENUTUP\n'+
-'Bagaimana menurut kalian? Tulis komentar di bawah dan jangan lupa follow untuk konten menarik lainnya!\n\n'+
-'📢 CAPTION\n'+
-topic+'! Bagikan video ini kepada teman kalian!\n\n'+
-'#FYP #Indonesia #'+category.replaceAll(' ','')+' #Viral';
+function save(items){
+localStorage.setItem(KEY,JSON.stringify(items));
+render();
+}
 
-document.getElementById('result').textContent=text;
+function makeScript(topic,category,platform,duration,n){
+const hooks=[
+"Banyak yang belum tahu!",
+"Jangan lewatkan fakta menarik ini!",
+"Ternyata ada hal yang jarang dibahas!",
+"Kamu wajib tahu informasi ini!",
+"Simak sampai selesai!"
+];
+
+return `🎬 IDE KONTEN
+Topik: ${topic}
+Kategori: ${category}
+Platform: ${platform}
+Durasi: ${duration}
+Format: Vertikal 9:16
+
+🔥 PEMBUKA
+${hooks[n%5]} ${topic}!
+
+🎙️ NASKAH VIDEO
+Halo semuanya! Kali ini kita akan membahas ${topic}. Ada hal menarik dari topik ini yang wajib kalian ketahui. Simak sampai selesai agar tidak ketinggalan informasi.
+
+🎬 PENUTUP
+Bagaimana menurut kalian? Tulis pendapat di komentar dan jangan lupa ikuti akun ini untuk konten menarik lainnya.
+
+📢 CAPTION
+${topic}! Bagikan video ini jika bermanfaat.
+
+#FYP #Indonesia #${category.replace(/\s/g,"")} #Viral`;
+}
+
+function generate(){
+const topic=document.getElementById("topic").value.trim();
+if(!topic){alert("Masukkan topik video!");return}
+
+document.getElementById("result").value=makeScript(
+topic,
+category.value,
+platform.value,
+duration.value,
+0
+);
+}
+
+function generateTen(){
+const topic=document.getElementById("topic").value.trim();
+if(!topic){alert("Masukkan topik video!");return}
+
+const items=drafts();
+for(let i=0;i<10;i++){
+items.unshift({
+id:Date.now()+"_"+i,
+text:makeScript(topic,category.value,platform.value,duration.value,i),
+status:"Menunggu persetujuan"
+});
+}
+save(items);
+document.getElementById("result").value=items[0].text;
+alert("10 draf berhasil dibuat!");
+}
+
+function saveDraft(){
+const text=document.getElementById("result").value.trim();
+if(!text){alert("Buat naskah terlebih dahulu!");return}
+
+const items=drafts();
+items.unshift({
+id:String(Date.now()),
+text:text,
+status:"Menunggu persetujuan"
+});
+save(items);
+alert("Naskah berhasil disimpan!");
 }
 
 function copyText(){
-let text=document.getElementById('result').innerText;
-if(navigator.clipboard){
-navigator.clipboard.writeText(text).then(()=>alert('Naskah berhasil disalin!'));
-}else{
-alert('Silakan salin naskah secara manual.');
+const el=document.getElementById("result");
+if(!el.value.trim()){alert("Naskah masih kosong!");return}
+el.select();
+document.execCommand("copy");
+alert("Naskah disalin!");
 }
+
+function approve(id){
+const items=drafts();
+const item=items.find(x=>x.id===id);
+if(item)item.status="Disetujui";
+save(items);
 }
+
+function removeDraft(id){
+if(!confirm("Hapus naskah ini?"))return;
+save(drafts().filter(x=>x.id!==id));
+}
+
+function render(){
+const items=drafts();
+document.getElementById("stats").textContent=
+"Naskah tersimpan: "+items.length+
+" | Menunggu: "+items.filter(x=>x.status!=="Disetujui").length+
+" | Disetujui: "+items.filter(x=>x.status==="Disetujui").length;
+
+const queue=document.getElementById("queue");
+if(!items.length){queue.textContent="Belum ada naskah.";return}
+
+queue.innerHTML="";
+items.forEach(item=>{
+const div=document.createElement("div");
+div.className="item";
+
+const status=document.createElement("div");
+status.className="status";
+status.textContent=item.status;
+
+const p=document.createElement("p");
+p.textContent=item.text;
+
+const edit=document.createElement("button");
+edit.className="secondary";
+edit.textContent="EDIT NASKAH";
+edit.onclick=()=>{
+document.getElementById("result").value=item.text;
+window.scrollTo(0,0);
+};
+
+const approveBtn=document.createElement("button");
+approveBtn.textContent="SETUJUI NASKAH";
+approveBtn.onclick=()=>approve(item.id);
+
+const del=document.createElement("button");
+del.className="danger";
+del.textContent="HAPUS";
+del.onclick=()=>removeDraft(item.id);
+
+div.append(status,p,edit);
+if(item.status!=="Disetujui")div.append(approveBtn);
+div.append(del);
+queue.append(div);
+});
+}
+
+render();
 </script>
 </body>
 </html>
