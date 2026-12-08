@@ -247,6 +247,134 @@ queue.append(div);
 }
 
 render();
+  
+// ===== FITUR PEMBUAT VIDEO OTOMATIS 9:16 =====
+const videoCard = document.createElement("div");
+videoCard.className = "card";
+videoCard.innerHTML = `
+<h2>🎬 PEMBUAT VIDEO OTOMATIS</h2>
+<p class="small">Pilih naskah yang sudah disetujui.</p>
+<select id="videoDraft">
+<option value="">Pilih naskah</option>
+</select>
+<button id="createVideo">BUAT VIDEO 9:16</button>
+<p id="videoStatus" class="small">Siap membuat video.</p>
+<a id="downloadVideo" style="display:none;color:#86efac" download="video-konten.webm">⬇️ UNDUH VIDEO</a>
+`;
+document.querySelector("main").append(videoCard);
+
+const videoSelect = document.getElementById("videoDraft");
+
+function updateVideoList() {
+  videoSelect.innerHTML = '<option value="">Pilih naskah</option>';
+  drafts().filter(x => x.status === "Disetujui").forEach(x => {
+    const option = document.createElement("option");
+    option.value = x.id;
+    option.textContent = x.text.match(/Topik:\s*(.*)/)?.[1] || "Naskah";
+    videoSelect.append(option);
+  });
+}
+
+document.getElementById("createVideo").onclick = function() {
+  const item = drafts().find(x => x.id === videoSelect.value);
+  const status = document.getElementById("videoStatus");
+
+  if (!item) {
+    status.textContent = "Pilih naskah yang sudah disetujui!";
+    return;
+  }
+
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+    status.textContent = "Browser belum mendukung pembuatan video.";
+    return;
+  }
+
+  this.disabled = true;
+  status.textContent = "Sedang membuat video...";
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 720;
+  canvas.height = 1280;
+  const ctx = canvas.getContext("2d");
+
+  const scenes = item.text.split("\n")
+    .filter(x => x.trim() && !x.startsWith("#"))
+    .slice(0, 8);
+
+  const stream = canvas.captureStream(24);
+  const recorder = new MediaRecorder(stream);
+  const chunks = [];
+  const duration = 30000;
+  const start = performance.now();
+
+  recorder.ondataavailable = e => {
+    if (e.data.size) chunks.push(e.data);
+  };
+
+  recorder.onstop = () => {
+    stream.getTracks().forEach(t => t.stop());
+    const blob = new Blob(chunks, {type:"video/webm"});
+    const url = URL.createObjectURL(blob);
+    const link = document.getElementById("downloadVideo");
+    link.href = url;
+    link.download = "AI-Content-" + Date.now() + ".webm";
+    link.style.display = "block";
+    status.textContent = "Video selesai! Silakan unduh.";
+    document.getElementById("createVideo").disabled = false;
+  };
+
+  function draw(now) {
+    const elapsed = now - start;
+    const index = Math.min(
+      scenes.length - 1,
+      Math.floor(elapsed / (duration / scenes.length))
+    );
+
+    const gradient = ctx.createLinearGradient(0,0,720,1280);
+    gradient.addColorStop(0,"#082f49");
+    gradient.addColorStop(1,"#0f766e");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0,0,720,1280);
+
+    ctx.fillStyle = "white";
+    ctx.textAlign = "center";
+    ctx.font = "bold 32px Arial";
+    ctx.fillText("AI AUTO CONTENT STUDIO",360,120);
+
+    ctx.font = "bold 48px Arial";
+    const words = (scenes[index] || "Konten menarik").split(" ");
+    let line = "";
+    let y = 580;
+
+    words.forEach(word => {
+      const test = line + word + " ";
+      if (ctx.measureText(test).width > 600) {
+        ctx.fillText(line,360,y);
+        y += 70;
+        line = word + " ";
+      } else {
+        line = test;
+      }
+    });
+    ctx.fillText(line,360,y);
+
+    ctx.font = "28px Arial";
+    ctx.fillText("SIMAK • BAGIKAN • IKUTI",360,1120);
+
+    if (elapsed < duration) {
+      requestAnimationFrame(draw);
+    } else {
+      recorder.stop();
+    }
+  }
+
+  recorder.start();
+  requestAnimationFrame(draw);
+};
+
+updateVideoList();
+// ===== AKHIR FITUR VIDEO =====
+
 </script>
 </body>
 </html>
