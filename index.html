@@ -297,31 +297,27 @@ document.getElementById("createVideo").onclick = function() {
   canvas.height = 1280;
   const ctx = canvas.getContext("2d");
 
-  const scenes = [];
-let captureScene = false;
+  
+const scenes = [];
 
 item.text.split(/\r?\n/).forEach(line => {
   const t = line.trim();
 
-  if (["🔥 PEMBUKA", "🎙️ NASKAH VIDEO", "🎬 PENUTUP"].includes(t)) {
-    captureScene = true;
-    return;
-  }
+  if (!t) return;
 
-  if (t === "📢 CAPTION") {
-    captureScene = false;
-    return;
-  }
+  if (/^📢\s*CAPTION/i.test(t)) return;
 
-  if (captureScene && t) {
-    const parts = t.match(/[^.!?]+[.!?]?/g) || [t];
-    parts.forEach(part => {
-      if (part.trim()) scenes.push(part.trim());
-    });
-  }
+  if (/^(🎬\s*IDE KONTEN|Topik:|Kategori:|Platform:|Durasi:|Format:|🔥\s*PEMBUKA|🎙️?\s*NASKAH VIDEO|🎬\s*PENUTUP|📢\s*CAPTION)/i.test(t)) return;
+
+  const parts = t.match(/[^.!?]+[.!?]?/g) || [t];
+
+  parts.forEach(part => {
+    if (part.trim()) scenes.push(part.trim());
+  });
 });
 
 if (!scenes.length) scenes.push("Simak fakta menarik ini!");
+
 
   const stream = canvas.captureStream(24);
   const recorder = new MediaRecorder(stream);
